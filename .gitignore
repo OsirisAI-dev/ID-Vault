@@ -1,0 +1,42 @@
+# ==========================================
+# OSY IDs VAULT - Git Ignore Configuration
+# ==========================================
+
+# 1. Readme & Documentation files (Explicitly ignored as requested)
+README*
+readme*
+**/README*
+**/readme*
+*.md
+
+# 2. Cryptographic Keys & Private Passwords (CRITICAL SECURITY)
+*.jks
+*.keystore
+*.p12
+keystore.properties
+
+# 3. Android & Gradle Machine-Specific Files (Contains PC Username & SDK Paths)
+local.properties
+.gradle/
+**/build/
+build/
+app/build/
+.cxx/
+captures/
+
+# 4. Binaries & Build Output (Upload to GitHub Releases instead)
+*.apk
+*.aab
+**/release/
+output-metadata.json
+
+# 5. IDE & Editor Specific Files
+.idea/
+*.iml
+.vscode/
+
+# 6. Temporary & OS Generated Files
+.DS_Store
+Thumbs.db
+*.log
+*.hprof
