@@ -1,0 +1,15 @@
+My IDs Vault est un coffre-fort numérique 100 % hors ligne pour conserver, consulter et imprimer vos pièces d’identité directement sur votre appareil Android — sans accès Internet, sans publicité et sans suivi.
+
+FONCTIONNALITÉS PRINCIPALES
+• 100 % Hors ligne & Zéro traceur : aucune permission INTERNET demandée, requêtes HTTP/HTTPS bloquées dans la WebView, sauvegarde cloud Android désactivée et politique CSP stricte (connect-src 'none').
+• Chiffrement fort optionnel : protégez votre coffre par mot de passe grâce au chiffrement AES-GCM 256 bits avec dérivation PBKDF2-SHA-256 (150 000 itérations). Alerte de sécurité intégrée avec suppression après 5 tentatives échouées (mots de passe irrécupérables).
+• Capture photo intelligente : mode caméra avec mise au point tactile (réticule), option d’autofocus continu et guide de cadrage (permission CAMERA optionnelle utilisée strictement en local).
+• Contrôle qualité en temps réel : prévisualisez vos photos avant enregistrement, rotation à 90°, zoom/recadrage, amélioration automatique et réglage luminosité/contraste.
+• Redimensionnement 1:1 automatique : ajuste le Recto et le Verso au format carte standard ID-1 (8,70 × 5,50 cm) selon trois modes (Remplissage intelligent, Étirement exact, Ajuster avec marge).
+• Organisation simple : raccourcis prédéfinis (CNI, Permis, Passeport, Carte Vitale, Carte Grise, Titre de Séjour, Badge / Pro), recherche instantanée, affichage Grille/Liste et espace « Prêt à imprimer » pour vos PDF.
+• Visionneuse tactile & plein écran paysage : balayez entre Recto et Verso et ouvrez le plein écran paysage avec masquage automatique des contrôles.
+• Export A4 1:1 & Impression : créez une planche A4 côte à côte (Recto/Verso) avec titre optionnel et exportez directement en PDF, document Word compatible (.doc) ou via l’impression Android native.
+• Bilingue & Thèmes : basculez instantanément entre Français et Anglais, et entre mode Sombre et Clair.
+
+CONFIDENTIALITÉ & OPEN SOURCE
+Toutes vos données restent exclusivement sur votre appareil dans le stockage local IndexedDB. Publié sous licence MIT.

@@ -1,0 +1,82 @@
+Privacy Policy — My IDs Vault (com.osiris.osyidsvault)
+Last updated: 2026-12-19
+Developer: Osiris Inc. (OsirisAI-dev)
+
+========================================================================
+ENGLISH
+========================================================================
+
+1. 100% Offline & Zero Data Collection
+My IDs Vault does NOT collect, transmit, sell, or share any personal
+data. The Android application does not request the INTERNET permission,
+blocks HTTP/HTTPS requests inside its WebView, and enforces a strict
+Content Security Policy (connect-src 'none'). There are no ads, no
+analytics SDKs, no crash reporters, and no third-party trackers.
+
+2. Local-Only Storage & Optional Encryption
+All saved ID card images, PDF documents, and settings are stored strictly
+on your device in local IndexedDB / WebView storage. Android cloud backup
+is disabled (android:allowBackup="false"). You may optionally enable
+password protection using AES-GCM 256-bit encryption with PBKDF2-SHA-256
+key derivation (150,000 iterations). Passwords are never stored or
+recoverable — after 5 failed unlock attempts, saved items are erased for
+security.
+
+3. Permissions Used
+- CAMERA (optional): Used solely on-device to photograph ID documents
+  when you tap "Take Picture". No photo ever leaves your device unless
+  you explicitly export or share it.
+
+4. Exporting & Sharing
+PDF, Word-compatible DOC (.doc), and print exports happen locally on
+your device. If you explicitly choose to share a file or tap an external
+messaging link, the action is handed off to the Android app you select.
+Note: Temporary files written to app cache for Android sharing are
+automatically purged on next app launch and on exit cleanup.
+
+5. Children's Privacy & Age Rating
+My IDs Vault is a general-purpose utility with no online interaction,
+ads, or restricted content (suitable for all ages / PEGI 3).
+
+6. Contact & Source Code
+Source code and issue tracker: https://github.com/OsirisAI-dev/ID-Vault
+
+========================================================================
+FRANCAIS
+========================================================================
+
+1. 100 % Hors Ligne & Aucune Collecte de Donnees
+My IDs Vault ne collecte, ne transmet, ne vend et ne partage AUCUNE
+donnee personnelle. L'application Android ne demande pas la permission
+INTERNET, bloque les requetes HTTP/HTTPS dans sa WebView et applique une
+politique CSP stricte (connect-src 'none'). Aucune publicite, aucun SDK
+d'analyse, aucun rapport de plantage ni aucun traceur tiers.
+
+2. Stockage Local & Chiffrement Optionnel
+Toutes les images de pieces d'identite, les fichiers PDF et les reglages
+restent strictement sur votre appareil (stockage local IndexedDB). La
+sauvegarde cloud Android est desactivee (android:allowBackup="false").
+Vous pouvez activer un mot de passe optionnel avec chiffrement
+AES-GCM 256 bits et derivation PBKDF2-SHA-256 (150 000 iterations). Les
+mots de passe sont irrecuperables : apres 5 tentatives infructueuses,
+les documents enregistres sont supprimes par securite.
+
+3. Permissions Utilisees
+- CAMERA (optionnelle) : utilisee uniquement sur l'appareil pour
+  photographier vos documents lorsque vous touchez « Prendre photo ».
+  Aucune photo ne quitte l'appareil sans action explicite de votre part.
+
+4. Export & Partage
+Les exports PDF, document Word compatible (.doc) et impression sont
+generes localement. Si vous choisissez volontairement de partager un
+document ou d'ouvrir un lien de messagerie externe, l'action est
+transmise a l'application Android selectionnee.
+Remarque : les fichiers temporaires places dans le cache pour le partage
+Android sont purges automatiquement au lancement suivant et a la fermeture.
+
+5. Confidentialite des Mineurs & Classification
+My IDs Vault est un utilitaire generaliste sans interaction en ligne,
+sans publicite et sans contenu restreint (tout public / PEGI 3).
+
+6. Contact & Code Source
+Code source et signalement de bugs : https://github.com/OsirisAI-dev/ID-Vault

@@ -1,0 +1,4 @@
+• Replaced obfuscated JavaScript loader with plain, auditable source code for F-Droid transparency and cleaner security scanning.
+• Fixed unsigned release Gradle builds (missing keystore guard) for F-Droid build servers.
+• Hardened AndroidBridge sanitization, fixed MediaStore error checks, Android 7-9 share fallback, Telegram file:// leak, and password input blur auto-save.
+• Added MIT LICENSE, EN/FR Privacy Policy, and Fastlane store metadata (v1.0.2, versionCode 3).

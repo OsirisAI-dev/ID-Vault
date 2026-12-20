@@ -28,6 +28,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
@@ -53,6 +54,7 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
 
         WebView.setWebContentsDebuggingEnabled(false);
+        cleanupSharedDocsCache(0);
         webView = new WebView(this);
         setContentView(webView);
 
@@ -70,6 +72,9 @@ public class MainActivity extends AppCompatActivity {
         settings.setCacheMode(WebSettings.LOAD_DEFAULT);
         settings.setSaveFormData(false);
         settings.setGeolocationEnabled(false);
+        settings.setSupportMultipleWindows(false);
+        settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        hardenLegacyFileUrlSettings(settings);
 
         webView.addJavascriptInterface(new AndroidBridge(), "AndroidBridge");
 
@@ -81,10 +86,12 @@ public class MainActivity extends AppCompatActivity {
                 if ("file".equals(scheme) || "data".equals(scheme) || "blob".equals(scheme) || "about".equals(scheme)) {
                     return false;
                 }
-                try {
-                    Intent intent = new Intent(Intent.ACTION_VIEW, uri);
-                    startActivity(intent);
-                } catch (Exception ignored) {}
+                if ("https".equals(scheme) || "http".equals(scheme) || "mailto".equals(scheme)) {
+                    try {
+                        Intent intent = new Intent(Intent.ACTION_VIEW, uri);
+                        startActivity(intent);
+                    } catch (Exception ignored) {}
+                }
                 return true;
             }
 
@@ -140,7 +147,50 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (webView != null) {
+                    webView.evaluateJavascript(
+                            "(function(){ return (window.__handleAndroidBack && window.__handleAndroidBack()) ? '1' : '0'; })()",
+                            value -> {
+                                if (!"\"1\"".equals(value) && !"1".equals(value)) {
+                                    setEnabled(false);
+                                    getOnBackPressedDispatcher().onBackPressed();
+                                    setEnabled(true);
+                                }
+                            }
+                    );
+                } else {
+                    setEnabled(false);
+                    getOnBackPressedDispatcher().onBackPressed();
+                }
+            }
+        });
+
         webView.loadUrl("file:///android_asset/index.html");
+    }
+
+    @SuppressWarnings("deprecation")
+    private void hardenLegacyFileUrlSettings(WebSettings settings) {
+        settings.setAllowFileAccessFromFileURLs(false);
+        settings.setAllowUniversalAccessFromFileURLs(false);
+    }
+
+    private void cleanupSharedDocsCache(long maxAgeMs) {
+        try {
+            File shareDir = new File(getCacheDir(), "shared_docs");
+            if (!shareDir.exists() || !shareDir.isDirectory()) return;
+            File[] files = shareDir.listFiles();
+            if (files == null) return;
+            long now = System.currentTimeMillis();
+            for (File f : files) {
+                if (f.isFile() && (maxAgeMs <= 0 || (now - f.lastModified()) > maxAgeMs)) {
+                    //noinspection ResultOfMethodCallIgnored
+                    f.delete();
+                }
+            }
+        } catch (Exception ignored) {}
     }
 
     @Override
@@ -194,19 +244,14 @@ public class MainActivity extends AppCompatActivity {
     }
 
     @Override
-    public void onBackPressed() {
+    protected void onDestroy() {
+        cleanupSharedDocsCache(5 * 60 * 1000L);
         if (webView != null) {
-            webView.evaluateJavascript(
-                    "(function(){ return (window.__handleAndroidBack && window.__handleAndroidBack()) ? '1' : '0'; })()",
-                    value -> {
-                        if (!"\"1\"".equals(value) && !"1".equals(value)) {
-                            MainActivity.super.onBackPressed();
-                        }
-                    }
-            );
-        } else {
-            super.onBackPressed();
+            webView.loadUrl("about:blank");
+            webView.destroy();
+            webView = null;
         }
+        super.onDestroy();
     }
 
     public class AndroidBridge {
@@ -241,10 +286,11 @@ public class MainActivity extends AppCompatActivity {
 
         @JavascriptInterface
         public void saveFileBase64(final String base64Data, final String fileName, final String mimeType) {
+            if (base64Data == null || base64Data.isEmpty()) return;
             runOnUiThread(() -> {
                 try {
                     byte[] bytes = Base64.decode(base64Data, Base64.DEFAULT);
-                    String cleanName = (fileName != null && !fileName.isEmpty()) ? fileName : "OSY_ID_Document.pdf";
+                    String cleanName = sanitizeFileName(fileName, "OSY_ID_Document.pdf");
                     String cleanMime = (mimeType != null && !mimeType.isEmpty()) ? mimeType : "application/pdf";
 
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -253,20 +299,33 @@ public class MainActivity extends AppCompatActivity {
                         values.put(MediaStore.Downloads.MIME_TYPE, cleanMime);
                         values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
                         Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
-                        if (uri != null) {
-                            try (OutputStream os = getContentResolver().openOutputStream(uri)) {
-                                if (os != null) os.write(bytes);
-                            }
+                        if (uri == null) {
+                            throw new IllegalStateException("MediaStore returned null URI");
                         }
+                        try (OutputStream os = getContentResolver().openOutputStream(uri)) {
+                            if (os == null) {
+                                getContentResolver().delete(uri, null, null);
+                                throw new IllegalStateException("Unable to open output stream");
+                            }
+                            os.write(bytes);
+                        }
+                        Toast.makeText(MainActivity.this, "Saved to Downloads: " + cleanName, Toast.LENGTH_LONG).show();
                     } else {
-                        File dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
-                        if (!dir.exists()) dir.mkdirs();
-                        File outFile = new File(dir, cleanName);
-                        try (FileOutputStream fos = new FileOutputStream(outFile)) {
-                            fos.write(bytes);
+                        try {
+                            File dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                            if (!dir.exists() && !dir.mkdirs()) {
+                                throw new IllegalStateException("Unable to create Downloads directory");
+                            }
+                            File outFile = new File(dir, cleanName);
+                            try (FileOutputStream fos = new FileOutputStream(outFile)) {
+                                fos.write(bytes);
+                            }
+                            Toast.makeText(MainActivity.this, "Saved to Downloads: " + cleanName, Toast.LENGTH_LONG).show();
+                        } catch (Exception legacyErr) {
+                            // Android 7-9 without WRITE_EXTERNAL_STORAGE: fall back cleanly to FileProvider share sheet
+                            shareFileBase64(base64Data, cleanName, cleanMime);
                         }
                     }
-                    Toast.makeText(MainActivity.this, "Saved to Downloads: " + cleanName, Toast.LENGTH_LONG).show();
                 } catch (Exception e) {
                     Toast.makeText(MainActivity.this, "Save error: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                 }
@@ -275,10 +334,11 @@ public class MainActivity extends AppCompatActivity {
 
         @JavascriptInterface
         public void shareFileBase64(final String base64Data, final String fileName, final String mimeType) {
+            if (base64Data == null || base64Data.isEmpty()) return;
             runOnUiThread(() -> {
                 try {
                     byte[] bytes = Base64.decode(base64Data, Base64.DEFAULT);
-                    String cleanName = (fileName != null && !fileName.isEmpty()) ? fileName : "OSY_ID_Document.pdf";
+                    String cleanName = sanitizeFileName(fileName, "OSY_ID_Document.pdf");
                     String cleanMime = (mimeType != null && !mimeType.isEmpty()) ? mimeType : "application/pdf";
 
                     File shareDir = new File(getCacheDir(), "shared_docs");
@@ -303,6 +363,16 @@ public class MainActivity extends AppCompatActivity {
                     Toast.makeText(MainActivity.this, "Share error: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                 }
             });
+        }
+
+        private String sanitizeFileName(String rawName, String fallback) {
+            if (rawName == null || rawName.trim().isEmpty()) return fallback;
+            String base = new File(rawName).getName();
+            String cleaned = base.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", "_").trim();
+            while (cleaned.startsWith(".")) {
+                cleaned = cleaned.substring(1);
+            }
+            return cleaned.isEmpty() ? fallback : cleaned;
         }
     }
 }

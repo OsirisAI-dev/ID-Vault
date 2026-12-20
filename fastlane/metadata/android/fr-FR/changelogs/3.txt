@@ -1,0 +1,4 @@
+• Remplacement du chargeur JavaScript obfusqué par un code source lisible et auditable (conformité F-Droid et scans antivirus).
+• Correction des compilations release sans keystore (garde signingConfig) pour les serveurs F-Droid.
+• Renforcement d’AndroidBridge (validation, MediaStore, repli Android 7–9), correctif Telegram file:// et saisie mot de passe.
+• Ajout licence MIT, confidentialité EN/FR et métadonnées Fastlane (v1.0.2, versionCode 3).

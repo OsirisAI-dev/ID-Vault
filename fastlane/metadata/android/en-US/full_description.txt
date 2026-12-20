@@ -1,0 +1,15 @@
+My IDs Vault is a 100% offline, privacy-first document vault for storing, viewing, and printing ID cards directly on your Android device — with zero internet access, zero ads, and zero tracking.
+
+KEY FEATURES
+• 100% Offline & Zero Tracking: Requests no INTERNET permission, blocks HTTP/HTTPS inside its WebView, disables Android cloud backup, and enforces a strict Content Security Policy (connect-src 'none').
+• Optional Strong Encryption: Protect your vault with a password using AES-GCM 256-bit encryption and PBKDF2-SHA-256 key derivation (150,000 iterations). Includes a 5-attempt security lock warning (passwords are unrecoverable).
+• Smart Camera Capture: Built-in camera mode with tap-to-focus reticle, continuous autofocus toggle, and card framing guide (uses the optional CAMERA permission strictly on-device).
+• Real-Time Quality Review: Preview photos before saving, rotate 90°, crop/zoom, apply auto-enhance, and adjust brightness and contrast.
+• Automatic 1:1 Card Sizing: Resizes front (Recto) and back (Verso) images to standard ID-1 dimensions (8.70 × 5.50 cm) using Smart Fill, Exact Stretch, or Fit Margin modes.
+• Clean Organization: Quick presets (ID Card, Driver's License, Passport, Health Card, Registration, Residence Permit, Work Badge), instant search, Grid/List toggle, and a dedicated Ready-to-Print PDF store.
+• Swipe Viewer & Landscape Fullscreen: Swipe between Front and Back, toggle pills, and open true landscape fullscreen with auto-hiding controls.
+• 1:1 A4 Export & Print: Generate side-by-side Recto/Verso A4 sheets with optional document labels and export directly to PDF, Word-compatible DOC (.doc), or native Android Print.
+• Bilingual & Themeable: Switch instantly between English and French, and between Dark and Light themes.
+
+PRIVACY & OPEN SOURCE
+All data remains exclusively on your device in local IndexedDB storage. Released under the MIT License.
